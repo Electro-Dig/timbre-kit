@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>六个触发点</title>
+<style>
+  body { margin: 0; background: #f2ede4; }
+  main { display: flex; gap: 12px; padding: 24px; }
+  main button { flex: 1; height: 220px; border: 0; border-radius: 16px; background: #fffdf9; font-size: 24px; touch-action: none; }
+  main button.on { background: #1d1c1a; color: #fff; }
+</style>
+</head>
+<body>
+<main></main>
+<script src="timbre-kit.js"></script>
+<script>
+  Timbre.menu({ sound: 'glass-pluck' });
+
+  const notes = [57, 60, 62, 64, 67, 69];
+  const pads = notes.map((note, i) => {
+    const b = document.createElement('button');
+    b.textContent = i + 1;
+    document.querySelector('main').append(b);
+    return b;
+  });
+
+  // 传感器、串口、手势识别都调这两个函数：i 是第几个触发点
+  function press(i) { pads[i].classList.add('on'); Timbre.on(notes[i]); }
+  function release(i) { pads[i].classList.remove('on'); Timbre.off(notes[i]); }
+
+  pads.forEach((b, i) => {
+    let down = false;
+    b.onpointerdown = () => { down = true; press(i); };
+    b.onpointerup = b.onpointerleave = b.onpointercancel = () => { if (down) { down = false; release(i); } };
+  });
+</script>
+</body>
+</html>

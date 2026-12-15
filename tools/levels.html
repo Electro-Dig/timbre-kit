@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>音色包响度校准</title>
+<style>body { font: 13px/1.5 Consolas, monospace; margin: 16px; } pre { white-space: pre-wrap; }</style>
+<p id="now">量着……</p>
+<pre id="out"></pre>
+<!-- 改了 src/presets.js 或 src/engine.js，先跑一次 node tools/build.mjs，再双击打开这个文件，把量出来的结果存成 src/levels.json，再打包一次。
+     全部离线渲染，不出声。每个音色按两个音（60 和 67，挪到各自的八度）、力度 0.8 触发一次，量 K 加权、400 毫秒窗里最响的那一段，
+     拉到同一个响度；最多加减 8 dB，加完峰值不超过 -2 dB。 -->
+<script src="../src/engine.js"></script>
+<script src="../src/presets.js"></script>
+<script src="../timbre-kit.js"></script>
+<script>
+(async () => {
+  const SR = 48000, TARGET = -17, BY = new Map(TS.PRESETS.map(p => [p.name, p])), res = {};
+  async function loud(patch, notes, sec) {
+    const T = Math.min(sec + .7, 6) + .3;               // 前面空 0.3 秒：压缩器刚建好时会压低声音，等它热好
+    const buf = await TS.render(patch, notes.map(n => ({ t: .3, d: sec, n, v: .8 })), { seconds: T, sr: SR });
+    let pk = 0;
+    for (let c = 0; c < 2; c++) for (const x of buf.getChannelData(c)) pk = Math.max(pk, Math.abs(x));
+    const off = new OfflineAudioContext(2, buf.length, SR), src = off.createBufferSource(), hs = off.createBiquadFilter(), hp = off.createBiquadFilter();
+    src.buffer = buf; hs.type = 'highshelf'; hs.frequency.value = 1500; hs.gain.value = 4; hp.type = 'highpass'; hp.frequency.value = 38; hp.Q.value = -6;
+    src.connect(hs); hs.connect(hp); hp.connect(off.destination); src.start();
+    const k = await off.startRendering(), L = k.getChannelData(0), R = k.getChannelData(1), win = SR * .4, hop = SR * .05;
+    let max = 0;
+    for (let a = 0; a + win <= L.length; a += hop) { let s = 0; for (let i = a; i < a + win; i++) s += L[i] * L[i] + R[i] * R[i]; max = Math.max(max, s / win); }
+    return { lufs: -.691 + 10 * Math.log10(max + 1e-12), peak: 20 * Math.log10(pk + 1e-9) };
+  }
+  for (const s of Timbre.list()) {
+    const p = BY.get(s.name), o = 12 * s.octave, a = await loud(p, [60 + o, 67 + o], s.sec), one = await loud(p, [60 + o], s.sec);
+    const trim = Math.max(-8, Math.min(8, TARGET - a.lufs, -2 - a.peak));
+    res[s.id] = { trim: +trim.toFixed(1), two: +a.lufs.toFixed(1), one: +one.lufs.toFixed(1), peak: +a.peak.toFixed(1) };
+    document.querySelector('#now').textContent = Object.keys(res).length + ' / ' + Timbre.list().length;
+  }
+  window.LEVELS = Object.fromEntries(Object.entries(res).map(([k, v]) => [k, v.trim])); window.DETAIL = res;
+  document.querySelector('#now').textContent = '量完了';
+  document.querySelector('#out').textContent = JSON.stringify(LEVELS, null, 1);
+})();
+</script>
+</html>

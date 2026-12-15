@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timbre Kit 音色包</title>
+<meta name="description" content="给网页加声音用的音色包：一个 js 文件，{{COUNT}} 个合成音色，一条选音色的菜单栏。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d1c1a'/%3E%3Cpath d='M8 8v16M13.5 10v12M19 12v8M24.5 14v4' stroke='%23fffdf9' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root { --paper: #f2ede4; --card: #fffdf9; --ink: #1d1c1a; --mute: #6b655b; --c: #18979f; --fade: .6s; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: flex; flex-direction: column; gap: 10px; height: 100dvh; padding: 10px; overflow: hidden; background: var(--paper); color: var(--ink);
+    font: 14px/1.4 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+    user-select: none; -webkit-user-select: none;
+  }
+  #bars { flex: 1; min-height: 0; display: flex; align-items: center; gap: clamp(5px, 1vw, 14px); padding: 0 clamp(0px, 2vw, 32px); touch-action: none; cursor: pointer; }
+  #bars div {
+    flex: 1; height: calc(100% - var(--i) * 6.6%); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 16px;
+    border-radius: clamp(10px, 1.6vw, 20px); background: color-mix(in srgb, var(--c) 17%, var(--card)); color: color-mix(in srgb, var(--c) 62%, var(--ink));
+    font-variant-numeric: tabular-nums; font-weight: 600; transition: background var(--fade) ease-out, color var(--fade) ease-out;
+  }
+  #bars div.on { background: var(--c); color: #fff; transition-duration: 0s; }
+  footer { flex: none; display: flex; justify-content: flex-end; gap: 8px; }
+  footer button, footer a {
+    display: flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px 0 11px; border: 0; border-radius: 10px; background: transparent;
+    color: var(--mute); font: inherit; text-decoration: none; cursor: pointer;
+  }
+  footer button:hover, footer a:hover { background: var(--card); color: var(--ink); }
+  footer svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+</style>
+</head>
+<body>
+<header id="menu"></header>
+<main id="bars"></main>
+<footer>
+  <button id="copy"><svg viewBox="0 0 20 20"><path d="M7 6.5V4.5A1.5 1.5 0 018.5 3h7A1.5 1.5 0 0117 4.5v7a1.5 1.5 0 01-1.5 1.5h-2M4.500 7h7A1.500 1.500 0 0113 8.500v7a1.500 1.500 0 01-1.500 1.500h-7A1.500 1.500 0 013 15.500v-7A1.500 1.500 0 014.500 7z"/></svg><span>复制给 AI 的说明</span></button>
+  <a href="timbre-kit.js" download><svg viewBox="0 0 20 20"><path d="M10 3v9M6.500 9L10 12.500 13.500 9M4 16.500h12"/></svg><span>下载 timbre-kit.js</span></a>
+  <a href="https://github.com/Electro-Dig/timbre-kit" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" style="fill:currentColor;stroke:none"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a>
+</footer>
+<script type="text/plain" id="guide">{{GUIDE}}</script>
+<script src="timbre-kit.js"></script>
+<script>
+  const NOTES = [57, 60, 62, 64, 67, 69, 72, 74];        // A 小调五声
+  const box = document.querySelector('#bars');
+  const bars = NOTES.map((n, i) => {
+    const b = document.createElement('div');
+    b.textContent = i + 1; b.style.setProperty('--i', i);
+    box.append(b);
+    return b;
+  });
+  Timbre.menu({ at: document.querySelector('#menu') });
+
+  // 哪里来的音都点亮离它最近的那根：屏幕、键盘、MIDI 一样
+  const near = n => { let k = 0; while (n < 55) n += 12; while (n > 76) n -= 12; NOTES.forEach((x, i) => { if (Math.abs(x - n) < Math.abs(NOTES[k] - n)) k = i; }); return k; };
+  const look = s => { document.documentElement.style.setProperty('--c', s.color); document.documentElement.style.setProperty('--fade', Math.min(4, Math.max(.35, s.hold ? .8 : s.sec)) + 's'); };
+  look(Timbre.current);
+  Timbre.listen(e => {
+    if (e.type === 'use') look(e.sound);
+    if (e.type === 'on') { const b = bars[near(e.note)]; b.classList.add('on'); if (e.once || !e.sound.hold) setTimeout(() => b.classList.remove('on'), 60); }
+    if (e.type === 'off') bars[near(e.note)].classList.remove('on');
+    if (e.type === 'stop') bars.forEach(b => b.classList.remove('on'));
+  });
+
+  // 手指、鼠标：按住往旁边划，像划过一排音条
+  const at = new Map();
+  const move = e => {
+    const el = document.elementFromPoint(e.clientX, e.clientY), i = bars.indexOf(el), was = at.get(e.pointerId);
+    if (i === was) return;
+    if (was >= 0) Timbre.off(NOTES[was]);
+    if (i >= 0) Timbre.on(NOTES[i]);
+    at.set(e.pointerId, i);
+  };
+  box.addEventListener('pointerdown', e => { if (e.button) return; box.setPointerCapture(e.pointerId); at.set(e.pointerId, -1); move(e); });
+  box.addEventListener('pointermove', e => { if (at.has(e.pointerId)) move(e); });
+  for (const t of ['pointerup', 'pointercancel']) box.addEventListener(t, e => { const i = at.get(e.pointerId); if (i >= 0) Timbre.off(NOTES[i]); at.delete(e.pointerId); });
+
+  // 1–8 弹，← → 换音色
+  const down = new Set();
+  addEventListener('keydown', e => {
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { Timbre.next(e.key === 'ArrowRight' ? 1 : -1); if (!down.size) Timbre.audition(); return; }
+    const i = +e.key - 1;
+    if (i >= 0 && i < 8 && !down.has(i)) { down.add(i); Timbre.on(NOTES[i]); }
+  });
+  addEventListener('keyup', e => { const i = +e.key - 1; if (down.delete(i)) Timbre.off(NOTES[i]); });
+  addEventListener('blur', () => { for (const i of down) Timbre.off(NOTES[i]); down.clear(); });
+
+  const copy = document.querySelector('#copy'), word = copy.querySelector('span');
+  copy.onclick = async () => {
+    const text = document.querySelector('#guide').textContent.replaceAll('<\\/script', '</script');
+    try { await navigator.clipboard.writeText(text); }
+    catch (e) {                                            // 双击打开的本地网页有时不给剪贴板权限，退回老办法
+      const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select(); document.execCommand('copy'); t.remove();
+    }
+    word.textContent = '复制好了'; setTimeout(() => { word.textContent = '复制给 AI 的说明'; }, 1600);
+  };
+</script>
+</body>
+</html>
