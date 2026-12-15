@@ -34,7 +34,7 @@
 <script>
   Timbre.menu({ sound: 'glass-pluck' });
 
-  const notes = [57, 60, 62, 64, 67, 69];
+  const notes = [57, 60, 62, 64, 67, 69];   // 音高给 57–72；这几个音怎么一起按都和谐
   const pads = notes.map((note, i) => {
     const b = document.createElement('button');
     b.textContent = i + 1;
@@ -42,7 +42,7 @@
     return b;
   });
 
-  // 传感器、串口、手势识别都调这两个函数：i 是第几个触发点
+  // 传感器、串口、手势识别都调这两个函数：i 是第几个触发点。画面要跟着音色变颜色，用 Timbre.current.color
   function press(i) { pads[i].classList.add('on'); Timbre.on(notes[i]); }
   function release(i) { pads[i].classList.remove('on'); Timbre.off(notes[i]); }
 

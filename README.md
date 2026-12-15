@@ -12,7 +12,7 @@ One JS file with 61 synth sounds and a menu bar for picking them. Your page deci
 
 把这句话和你想做的东西一起发给它：
 
-> 给网页加声音，用这个音色包：https://github.com/Electro-Dig/timbre-kit 。先读它的 README，照着接。
+> 给网页加声音，用 Timbre Kit 这个音色包。先把说明 https://electro-dig.github.io/timbre-kit/README.md 的原文读完，别只看摘要，再照着接。
 
 它打不开网址的话，在[试用页](https://electro-dig.github.io/timbre-kit/)右下角点「复制给 AI 的说明」，把说明贴给它。
 
@@ -46,7 +46,7 @@ One JS file with 61 synth sounds and a menu bar for picking them. Your page deci
 <script>
   Timbre.menu({ sound: 'glass-pluck' });
 
-  const notes = [57, 60, 62, 64, 67, 69];
+  const notes = [57, 60, 62, 64, 67, 69];   // 音高给 57–72；这几个音怎么一起按都和谐
   const pads = notes.map((note, i) => {
     const b = document.createElement('button');
     b.textContent = i + 1;
@@ -54,7 +54,7 @@ One JS file with 61 synth sounds and a menu bar for picking them. Your page deci
     return b;
   });
 
-  // 传感器、串口、手势识别都调这两个函数：i 是第几个触发点
+  // 传感器、串口、手势识别都调这两个函数：i 是第几个触发点。画面要跟着音色变颜色，用 Timbre.current.color
   function press(i) { pads[i].classList.add('on'); Timbre.on(notes[i]); }
   function release(i) { pads[i].classList.remove('on'); Timbre.off(notes[i]); }
 

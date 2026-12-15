@@ -12,7 +12,7 @@ One JS file with {{COUNT}} synth sounds and a menu bar for picking them. Your pa
 
 把这句话和你想做的东西一起发给它：
 
-> 给网页加声音，用这个音色包：https://github.com/Electro-Dig/timbre-kit 。先读它的 README，照着接。
+> 给网页加声音，用 Timbre Kit 这个音色包。先把说明 https://electro-dig.github.io/timbre-kit/README.md 的原文读完，别只看摘要，再照着接。
 
 它打不开网址的话，在[试用页](https://electro-dig.github.io/timbre-kit/)右下角点「复制给 AI 的说明」，把说明贴给它。
 
