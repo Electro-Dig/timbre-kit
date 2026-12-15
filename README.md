@@ -98,7 +98,7 @@ Timbre.midi({ port: 'Aladdin', map({ note, vel, on, channel }) {
 | --- | --- |
 | `Timbre.menu({ sound, at, only, dark, midi })` | 放菜单栏，参数都可以不写。`sound`：第一次打开时用哪个音色，之后记住人选的。`at: 'float'`：浮在页面上面，不把内容往下推，画布用 `innerHeight` 铺满整屏的要写这个；也可以传一个元素，菜单栏就放进去。不写 `at`，就占住页面最上面一条（46 像素，手机上 84），内容自动往下让。`only: ['bell', 'glass-pluck']`：只列这几个库或音色，`next()` 也只在它们里面转。`dark: true`：深色 |
 | `Timbre.on(note, { vel, sound })`、`Timbre.off(note, { sound })` | 按下、松开。`vel` 力度 0–1。按着的时候换了音色不用处理，声音会自己接过去，照样 `off` 就行 |
-| `Timbre.play(note, { vel, sec, sound, at })` | 响一下，到时间自己松开。`sec` 按住几秒；`at` 排在以后的某一刻，写 `Timbre.now + 秒数`，适合写音序器 |
+| `Timbre.play(note, { vel, sec, sound, at })` | 响一下，到时间自己松开。`sec` 是按住几秒，一般不用写，每个音色会用自己合适的长度；`at` 排在以后的某一刻，写 `Timbre.now + 秒数`，适合写音序器 |
 | `sound` 参数 | 只在某个触发点要固定用一个音色、不跟菜单走时才写。`on` 写了，`off` 也要写同一个 |
 | `Timbre.use(sound)` | 用代码换音色 |
 | `Timbre.next()`、`Timbre.next(-1)` | 换成下一个、上一个，适合接实体按钮。在当前这个库里转圈；人在菜单栏里点了 ★ 收藏、又是从 ★ 里选的，就只在收藏的几个里转 |
@@ -118,7 +118,7 @@ Timbre.midi({ port: 'Aladdin', map({ note, vel, on, channel }) {
 
 - **第一次出声前，页面要被人点过一下或按过一个键**，这是浏览器的规定，点哪里都行。没人点的展台，用 `chrome.exe --autoplay-policy=no-user-gesture-required` 启动 Chrome。
 - **音高都按 57–72 给**，不用管现在是低音还是钟，每个音色会自己挪到合适的八度。要严格按原来的音高出声，写 `Timbre.autoOctave = false`。
-- **拿不准用哪几个音**，就用 57 60 62 64 67 69 72（A 小调五声），一起按也和谐。
+- **拿不准用哪几个音**，就用 57 60 62 64 67 69 72（A 小调五声），一起按也和谐。位置、距离这种连续的量，也从这几个音里挑，不要按比例直接算成音高，不然会落到不和谐的音上：`const scale = [57, 60, 62, 64, 67, 69, 72]; const note = scale[Math.min(6, Math.floor(p * 7))];`，`p` 是 0–1。
 - 音色分两种，清单里标了。「点」：触发一下自己响完，松不松手都一样。「按」：按多久响多久。两种都可以成对调 `on` 和 `off`，不用分开写。
 - 不要自己再写振荡器、滤波器、混响；各个音色的响度已经拉平，换音色不用调音量。
 - 上面的网址一直是最新版。想固定在现在这一版，用 `https://cdn.jsdelivr.net/gh/Electro-Dig/timbre-kit@v0.1.0/timbre-kit.js`。
