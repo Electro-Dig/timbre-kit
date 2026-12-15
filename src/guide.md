@@ -95,7 +95,7 @@ Timbre.midi({ port: 'Aladdin', map({ note, vel, on, channel }) {
 | `Timbre.stop()` | 全部停下 |
 | `Timbre.volume = 0.8` | 总音量 0–1 |
 | `Timbre.bpm = 120` | 速度，音色自带的延迟回声和跟拍起伏会跟着走 |
-| `Timbre.listen(fn)` | 换音色、按下、松开时通知 `fn({ type, sound, note, vel })`，`type` 是 `'use'`、`'on'`、`'off'`、`'stop'`，适合让画面跟着走 |
+| `Timbre.listen(fn)` | 换音色、按下、松开时通知 `fn({ type, sound, note, vel })`，`type` 是 `'use'`、`'on'`、`'off'`、`'stop'`，适合让画面跟着走；收到 `'use'` 时 `Timbre.current` 已经是新的音色 |
 | `Timbre.context`、`Timbre.output` | 包用的 AudioContext 和总音量之前的 AudioNode。接 AnalyserNode 可以画波形；自己的声音也接到 `Timbre.output`，总音量才管得到 |
 | `Timbre.init({ context, destination })` | 页面里已经有自己的 AudioContext 时，先调这个 |
 | `Timbre.midi(...)`、`Timbre.add(...)` | 收 MIDI、加自己的音色库，各有一节说明 |
